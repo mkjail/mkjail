@@ -4,6 +4,8 @@ set -u
 
 PAGER=cat
 
+. "$SCRIPTPREFIX/lib.sh"
+
 aflag=0
 jflag=0
 
@@ -29,6 +31,9 @@ _do_update()
 {
     export UNAME_r=$(_get_version)
     if [ "${PKGBASE}" = "yes" ]; then
+        # Only a warning: many updates do not touch files with the schg flag
+        check_pkgbase_jail_settings "${JAILNAME}" || echo "Trying the update anyway." >&2
+
         # this ensures the local pkg repo is up to date
         PAGER=cat pkg -j ${JAILNAME} update -r ${PKGBASE_REPO}
 

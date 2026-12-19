@@ -112,6 +112,11 @@ What changes in pkgbase mode:
   derived from the target version (override with `PKGBASE_ABI` /
   `PKGBASE_OSVERSION` in the environment if needed). The installed-package
   refresh controlled by `-p` works the same as in legacy mode.
+* `pkg -j` runs inside the jail, and has to replace base files which have the
+  `schg` flag. The jail needs `allow.chflags;` in `jail.conf`, and no
+  `securelevel` above 0. `upgrade` checks this before changing anything.
+  `update` prints a warning and carries on, because many updates do not touch
+  those files. With `allow.chflags`, root in the jail can also change that flag.
 * `mkjail getrelease -b` is a no-op: release tarballs are not needed.
 * `mkjail create -b -j foo -v 15.1-RELEASE` installs the base system with
   `bsdinstall pkgbase --jail`, using the `FreeBSD-set-base-jail` package set

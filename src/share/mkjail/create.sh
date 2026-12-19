@@ -293,6 +293,23 @@ fi
 }
 
 _docs() {
+# pkg updates a pkgbase jail from inside the jail, where it has to replace
+# files with the schg flag. See check_pkgbase_jail_settings() in lib.sh
+if [ "${PKGBASE}" = "yes" ]; then
+    securelevel_line=""
+    chflags_line="
+    allow.chflags;"
+    pkgbase_note="
+mkjail update and upgrade need allow.chflags for a pkgbase jail. They also
+need securelevel to be 0 or lower, so do not set it higher for this jail.
+"
+else
+    securelevel_line="
+securelevel = 2;"
+    chflags_line=""
+    pkgbase_note=""
+fi
+
 # Give instructions
 cat <<DOCS
 
@@ -302,16 +319,15 @@ exec.start = "/bin/sh /etc/rc";
 exec.stop = "/bin/sh /etc/rc.shutdown jail";
 exec.clean;
 mount.devfs;
-path = ${JAILROOT}/\$name;
-securelevel = 2;
+path = ${JAILROOT}/\$name;${securelevel_line}
 
 ${JAILNAME} {
     host.hostname = "${JAILNAME}";
     ip4.addr = ${ip4guess};
-    ip6.addr = ${ip6guess};
+    ip6.addr = ${ip6guess};${chflags_line}
     persist;
 }
-
+${pkgbase_note}
 and then you can start the jail like so:
 
 # service jail start ${JAILNAME}
