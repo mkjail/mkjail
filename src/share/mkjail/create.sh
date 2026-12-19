@@ -163,6 +163,13 @@ if [ "${PKGBASE}" = "yes" ]; then
     BSDINSTALL_CHROOT="${JAILROOT}/${JAILNAME}"
     export ABI OSVERSION BSDINSTALL_CHROOT
 
+    # With --non-interactive, bsdinstall takes the package sets to install
+    # from COMPONENTS. If that is not set, it installs the set for a full
+    # host (FreeBSD-set-base) and the kernel debug symbols, even with
+    # --jail. Ask for the jail set, FreeBSD-set-base-jail, instead.
+    : ${COMPONENTS:="base-jail"}
+    export COMPONENTS
+
     # Keep bsdinstall's output: when it fails, that is the only place
     # the reason (repository, signature, missing package) shows up.
     if ! (yes no | bsdinstall pkgbase --jail --non-interactive); then
