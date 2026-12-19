@@ -119,8 +119,12 @@ What changes in pkgbase mode:
   `COMPONENTS="base-jail lib32"`). This needs FreeBSD 15.0 or later: older base
   repositories have no `FreeBSD-set-*` packages, so for those `create` stops
   before creating anything and suggests `-B` (release tarballs) instead.
-  If the install itself fails, the new dataset is left in place and `create`
-  prints the `zfs destroy` command to remove it.
+  It also stops if there is no base repository for that version. To install
+  from your own repository, set `BSDINSTALL_PKG_REPOS_DIR` in the environment to
+  a directory with a pkg repository file which defines `FreeBSD-base`.
+  If the install itself fails, the new dataset is left in place, and `create`
+  prints the error log from `bsdinstall` and the `zfs destroy` command to remove
+  the dataset.
 
 Legacy behaviour is unchanged when `PKGBASE` is unset/`no` and `-b` is not
 given.
