@@ -84,7 +84,10 @@ _upgradejail()
     echo "Upgrading ${JAILNAME} jail from ${JAILVER} to ${TARGETVER}..."
     echo ""
     chflags -f noschg ${JAILROOT}/${JAILNAME}/var/empty
-    chflags -f noschg ${JAILROOT}/${JAILNAME}/usr/src
+    # A pkgbase jail has no /usr/src, unless the src packages are installed.
+    if [ -d ${JAILROOT}/${JAILNAME}/usr/src ]; then
+        chflags -f noschg ${JAILROOT}/${JAILNAME}/usr/src
+    fi
 
     if [ "${PKGBASE}" = "yes" ]; then
         _upgrade_base_pkgbase
