@@ -8,6 +8,9 @@ jflag=0
 vflag=0
 pflag=0
 PAGER=cat
+
+. "$SCRIPTPREFIX/lib.sh"
+
 SNAPNAME="mkjail-$(date '+%Y-%m-%d-%H:%M:%S')"
 TARGETVER=null
 PKG_REFRESH="y"
@@ -84,7 +87,10 @@ _upgradejail()
     echo "Upgrading ${JAILNAME} jail from ${JAILVER} to ${TARGETVER}..."
     echo ""
     chflags -f noschg ${JAILROOT}/${JAILNAME}/var/empty
-    chflags -f noschg ${JAILROOT}/${JAILNAME}/usr/src
+    # A pkgbase jail has no /usr/src, unless the src packages are installed.
+    if [ -d ${JAILROOT}/${JAILNAME}/usr/src ]; then
+        chflags -f noschg ${JAILROOT}/${JAILNAME}/usr/src
+    fi
 
     if [ "${PKGBASE}" = "yes" ]; then
         _upgrade_base_pkgbase
@@ -152,6 +158,9 @@ _validate()
             echo "The jail '${JAILNAME}' may not be a pkgbase jail. Check the output of 'pkg -j ${JAILNAME} which /usr/bin/uname'"
             exit 1
         fi
+
+        # An upgrade always replaces files with the schg flag
+        check_pkgbase_jail_settings "${JAILNAME}" || exit 1
     else
         # Unpacking release tarballs over a pkgbase jail would overwrite
         # files which pkg manages, so refuse before changing anything.

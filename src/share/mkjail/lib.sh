@@ -49,3 +49,38 @@ check_zfs_dataset_config() {
             ;;
     esac
 }
+
+check_pkgbase_jail_settings() {
+    # Some files in the base system have the schg flag. "pkg -j" runs
+    # inside the jail, and can only replace those files if the jail has
+    # allow.chflags and its securelevel is not above 0.
+    # Prints what is wrong and returns 1 if the settings do not allow it.
+    local jail_name=$1
+    local chflags securelevel problems=""
+
+    chflags=$(jls -j "$jail_name" allow.chflags) || return 0
+    securelevel=$(jls -j "$jail_name" securelevel) || return 0
+
+    case "$chflags" in
+        true|1)
+            ;;
+        *)
+            problems="    allow.chflags is not set
+"
+            ;;
+    esac
+    if [ "$securelevel" -gt 0 ]; then
+        problems="${problems}    securelevel is ${securelevel}
+"
+    fi
+    [ -z "$problems" ] && return 0
+
+    cat >&2 <<SETTINGS
+The settings of jail '${jail_name}' do not let pkg replace all base files:
+
+${problems}
+In jail.conf, this jail needs "allow.chflags;" and no securelevel above 0.
+Restart the jail after changing that.
+SETTINGS
+    return 1
+}
