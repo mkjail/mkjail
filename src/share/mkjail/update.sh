@@ -66,12 +66,14 @@ _onejail()
 
 show_help() {
 cat <<HELP
-usage: mkjail update [-b] [-a] | [-b] [-j JAILNAME]
+usage: mkjail update [-b | -B] [-a] | [-b | -B] [-j JAILNAME]
 
         -a Update all running jails
         -b Use pkgbase (pkg upgrade from the ${PKGBASE_REPO} repo)
            instead of freebsd-update. Can also be enabled globally
            with PKGBASE="yes" in mkjail.conf.
+        -B Use freebsd-update, overriding PKGBASE="yes" in mkjail.conf.
+           Use this for jails created from release tarballs.
         -h Show help
         -j Jail name
 
@@ -86,11 +88,13 @@ exit 0
 # option parsing has to happen below the show_help
 # shift to skip the first argument or getopts loses its mind
 shift
-while getopts "abhj:" opt; do
+while getopts "abBhj:" opt; do
     case "${opt}" in
         a)  aflag=1
             ;;
         b)  PKGBASE="yes"
+            ;;
+        B)  PKGBASE="no"
             ;;
         h)  show_help
             ;;

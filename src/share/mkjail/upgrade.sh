@@ -153,6 +153,16 @@ _validate()
             exit 1
         fi
     else
+        # Unpacking release tarballs over a pkgbase jail would overwrite
+        # files which pkg manages, so refuse before changing anything.
+        if pkg -j ${JAILNAME} which /usr/bin/uname >/dev/null 2>&1
+        then
+            echo "Error: jail '${JAILNAME}' is a pkgbase jail. Upgrade it with pkgbase instead:" >&2
+            echo "" >&2
+            echo "    mkjail upgrade -b -j ${JAILNAME} -v ${TARGETVER}" >&2
+            exit 1
+        fi
+
         # Check if we have the sets for the target version we are upgrading to
         [ -f /var/db/mkjail/releases/${ARCH}/${TARGETVER}/base.txz ] || _getrelease
         [ -f /var/db/mkjail/releases/${ARCH}/${TARGETVER}/lib32.txz ] || _getrelease
@@ -198,13 +208,15 @@ _cleanup()
 
 show_help() {
 cat <<HELP
-usage: mkjail upgrade [-b] [-a] [-v TARGETVER] | [-b] [-j JAILNAME] [-v TARGETVER] [-p y/n]
+usage: mkjail upgrade [-b | -B] [-a] [-v TARGETVER] | [-b | -B] [-j JAILNAME] [-v TARGETVER] [-p y/n]
 
         -a Upgrade all running jails
         -b Use pkgbase (pkg upgrade from the ${PKGBASE_REPO} repo) instead of
            release tarballs + freebsd-update. Can also be enabled globally
            with PKGBASE="yes" in mkjail.conf. The jail must already be a
            pkgbase jail.
+        -B Use release tarballs + freebsd-update, overriding PKGBASE="yes"
+           in mkjail.conf. The jail must not be a pkgbase jail.
         -h Show help
         -j Jail name
         -p [y|n] whether or not to upgrade packages (y = default)
@@ -222,11 +234,13 @@ exit 0
 # option parsing has to happen below the show_help
 # shift to skip the first argument or getopts loses its mind
 shift
-while getopts "abhj:v:p:" opt; do
+while getopts "abBhj:v:p:" opt; do
     case "${opt}" in
         a)  aflag=1
             ;;
         b)  PKGBASE="yes"
+            ;;
+        B)  PKGBASE="no"
             ;;
         h)  show_help
             ;;

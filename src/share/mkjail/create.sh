@@ -130,8 +130,8 @@ Create this jail from release tarballs instead:
 
     mkjail create -B -j ${JAILNAME} -a ${ARCH} -v ${VERSION}
 
-That jail is updated with freebsd-update, so run mkjail update and
-upgrade on it with PKGBASE="no" (without -b).
+That jail is updated with freebsd-update, so use -B with mkjail update
+and mkjail upgrade on it too.
 TOO_OLD
     exit 1
 fi

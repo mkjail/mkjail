@@ -49,7 +49,9 @@ Jail base management method:
     By default jails are managed the legacy way (freebsd-update and
     release tarballs). Jails installed via pkgbase can instead be
     managed with pkg by either setting PKGBASE="yes" in mkjail.conf
-    or passing -b to the update/upgrade/getrelease commands.
+    or passing -b to the create/update/upgrade/getrelease commands.
+    With PKGBASE="yes" set, pass -B to create/update/upgrade to manage
+    a jail the legacy way.
 
 mkjail.sh: 2019, feld@FreeBSD.org
            2026, dvl@FreeBSD.org
@@ -79,7 +81,8 @@ _load_config() {
     # PKGBASE: manage jail base with pkgbase (pkg + FreeBSD-base repo)
     # instead of freebsd-update / release tarballs.
     # Can also be enabled per-invocation with the -b option on
-    # update/upgrade/getrelease.
+    # create/update/upgrade/getrelease, and disabled with -B on
+    # create/update/upgrade.
     : "${PKGBASE:="no"}"
     : "${PKGBASE_REPO:="FreeBSD-base"}"
 
