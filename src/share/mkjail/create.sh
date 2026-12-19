@@ -158,7 +158,17 @@ zfs set mkjail:version="${VERSION}" "${DATASET}"
 if [ "${PKGBASE}" = "yes" ]; then
     # this needs the oABI stuff - see upgrade.sh:_upgrade_base_pkgbase() for details
     # XXX this code is duplicated in upgrade.sh
-    : ${ABI:="FreeBSD:${MAJOR}:${ARCH}"}
+    #
+    # ARCH is the name the release tarballs use, which is uname -m. The
+    # package repositories use uname -p. These differ on some platforms:
+    # arm64 and aarch64, for example.
+    PKGARCH="${ARCH}"
+    if [ "${ARCH}" = "$(uname -m)" ]; then
+        PKGARCH=$(uname -p)
+    elif [ "${ARCH}" = "arm64" ]; then
+        PKGARCH="aarch64"
+    fi
+    : ${ABI:="FreeBSD:${MAJOR}:${PKGARCH}"}
     : ${OSVERSION:="$(( MAJOR * 100000 + MINOR * 1000 ))"}
     BSDINSTALL_CHROOT="${JAILROOT}/${JAILNAME}"
     export ABI OSVERSION BSDINSTALL_CHROOT
