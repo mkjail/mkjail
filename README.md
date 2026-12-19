@@ -112,7 +112,9 @@ What changes in pkgbase mode:
   refresh controlled by `-p` works the same as in legacy mode.
 * `mkjail getrelease -b` is a no-op: release tarballs are not needed.
 * `mkjail create -b -j foo -v 15.1-RELEASE` installs the base system with
-  `bsdinstall pkgbase --jail`. This needs FreeBSD 15.0 or later: older base
+  `bsdinstall pkgbase --jail`, using the `FreeBSD-set-base-jail` package set
+  (override with `COMPONENTS` in the environment, for example
+  `COMPONENTS="base-jail lib32"`). This needs FreeBSD 15.0 or later: older base
   repositories have no `FreeBSD-set-*` packages, so for those `create` stops
   before creating anything and suggests `-B` (release tarballs) instead.
   If the install itself fails, the new dataset is left in place and `create`
