@@ -79,6 +79,21 @@ _upgrade_base_pkgbase()
     pkg -j ${JAILNAME} -oABI=${PKGBASE_ABI} -oOSVERSION=${PKGBASE_OSVERSION} upgrade -yr ${PKGBASE_REPO} || _cleanup
 }
 
+# Print the -r options for the package refresh.
+# In a pkgbase jail the base packages have just been upgraded, so refresh
+# only from the other enabled repositories. Prints nothing, which means all
+# repositories, for other jails or if there is no other repository.
+_refresh_repos()
+{
+    local REPO
+    [ "${PKGBASE}" = "yes" ] || return 0
+    for REPO in $(jexec ${JAILNAME} /usr/local/sbin/pkg-static repositories -el); do
+        if [ "${REPO}" != "${PKGBASE_REPO}" ]; then
+            echo "-r ${REPO}"
+        fi
+    done
+}
+
 _upgradejail()
 {
     _validate
@@ -104,7 +119,7 @@ _upgradejail()
       ASSUME_ALWAYS_YES=yes jexec ${JAILNAME} /usr/sbin/pkg bootstrap || _cleanup
       jexec ${JAILNAME} /bin/rm -f /var/db/pkg/*.meta || _cleanup
       jexec ${JAILNAME} /usr/local/sbin/pkg-static update || _cleanup
-      jexec ${JAILNAME} /usr/local/sbin/pkg-static upgrade -fy || _cleanup
+      jexec ${JAILNAME} /usr/local/sbin/pkg-static upgrade -fy $(_refresh_repos) || _cleanup
     fi
 
     if [ "${PKGBASE}" != "yes" ]; then
@@ -277,6 +292,7 @@ if [ ${aflag} -eq 1 ]; then
         SRCPATH="$(zfs get -H mountpoint ${ZPOOL_MKJAIL_DB}/${MKJAILDATASET} | awk '{print $3}')/${TARGETVER}"
     fi
     _alljails
+    exit 0
 fi
 
 if [ ${jflag} -eq 1 ]; then

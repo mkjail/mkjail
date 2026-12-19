@@ -111,7 +111,8 @@ What changes in pkgbase mode:
   system, then upgrades the base packages with pkg using an ABI/OSVERSION
   derived from the target version (override with `PKGBASE_ABI` /
   `PKGBASE_OSVERSION` in the environment if needed). The installed-package
-  refresh controlled by `-p` works the same as in legacy mode.
+  refresh controlled by `-p` works as in legacy mode, but leaves out the base
+  packages, which have just been upgraded.
 * `pkg -j` runs inside the jail, and has to replace base files which have the
   `schg` flag. The jail needs `allow.chflags;` in `jail.conf`, and no
   `securelevel` above 0. `upgrade` checks this before changing anything.
