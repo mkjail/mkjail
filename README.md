@@ -92,13 +92,15 @@ packages) as an alternative to the legacy `freebsd-update` / release tarball
 method. Both methods live in the same scripts; you choose per host or per
 invocation.
 
-Enable it one of two ways:
+Choose the method in `mkjail.conf` or per command:
 
 * Globally: set `PKGBASE="yes"` in `mkjail.conf` (optionally set
   `PKGBASE_REPO` if your base repo is not named `FreeBSD-base`).
 * Per command: pass `-b` to `create`, `update`, `upgrade`, or `getrelease`.
-  `create -B` does the opposite: it installs from release tarballs even when
-  `PKGBASE="yes"`.
+* To use release tarballs and `freebsd-update` even when `PKGBASE="yes"`, pass
+  `-B` to `create`, `update`, or `upgrade`. A jail created with `-B` also needs
+  `-B` when you update or upgrade it. Without pkgbase mode, `upgrade` refuses
+  to touch a pkgbase jail.
 
 What changes in pkgbase mode:
 

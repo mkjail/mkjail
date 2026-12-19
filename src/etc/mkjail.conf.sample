@@ -41,6 +41,7 @@ SETS="base"
 # system. Can also be enabled per-invocation with the -b option.
 # 'mkjail create' then installs new jails with bsdinstall pkgbase, which
 # needs FreeBSD 15.0 or later; use 'mkjail create -B' for older releases.
+# Use -B with 'mkjail update' and 'mkjail upgrade' on those jails too.
 # DEFAULT: no
 #PKGBASE="no"
 
